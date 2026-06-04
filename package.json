@@ -1,0 +1,14 @@
+{
+  "name": "ezra_health",
+  "version": "1.0.0",
+  "description": "- The 3 step booking process is in scope, and login, health questionnaire, user facing portal, reports, invoices, account, and appointment reschedule / cancelation are out of scope for the test cases.\r - Test cases with many possible permutations should not be listed out as separate test cases so that we can expand the total coverage within the 15 test case requirement.",
+  "main": "index.js",
+  "scripts": {},
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "@playwright/test": "^1.60.0",
+    "@types/node": "^25.9.1"
+  }
+}
