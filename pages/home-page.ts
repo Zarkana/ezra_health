@@ -27,8 +27,8 @@ export default class HomePage extends BasePage {
 
     async cancelBookingIfExists(): Promise<void> {
         await Promise.race([
-            this.rescheduleOrCancelButton.waitFor({ state: 'visible' }),
-            this.noAppointmentsMessage.waitFor({ state: 'visible' }),
+            this.rescheduleOrCancelButton.waitFor({ state: 'visible', timeout: 30000 }),
+            this.noAppointmentsMessage.waitFor({ state: 'visible', timeout: 30000 }),
         ]);
         if (await this.rescheduleOrCancelButton.count()) {
             await this.rescheduleOrCancelButton.click()
@@ -37,6 +37,7 @@ export default class HomePage extends BasePage {
             await this.page.getByRole('textbox', { name: 'Please enter your answer here' }).fill('N/A')
             await this.page.getByRole('button', { name: 'Cancel Scan'}).click()
             await this.page.getByRole('button', { name: 'Back to Dashboard'}).click()
+            await this.page.waitForURL(URLs.home)
         }
     }
 

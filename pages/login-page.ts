@@ -27,6 +27,7 @@ export default class LoginPage extends BasePage {
         await this.usernameField.fill(username)
         await this.passwordField.fill(password)
         await this.submitButton.click()
+        await this.page.waitForURL(URLs.home)
     }
 
 }

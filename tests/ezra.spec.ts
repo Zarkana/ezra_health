@@ -1,4 +1,3 @@
-import DateInfo from '../models/date-info'
 import { LoginPage, HomePage, SelectScanPage, ScheduleScanPage, PaymentPage } from '../pages/index'
 import { test, expect } from '@playwright/test'
 
