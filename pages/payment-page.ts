@@ -1,6 +1,7 @@
 import { FrameLocator, Locator, Page } from '@playwright/test'
 import { BasePage } from './base-page'
 import { URLs } from '../constants/urls'
+import BookingDetails from '../models/booking-details'
 
 export default class paymentPage extends BasePage {
     
@@ -38,6 +39,11 @@ export default class paymentPage extends BasePage {
         this.zipCodeField = this.cardFrame.getByRole('textbox', { name: 'ZIP code' })
         this.continueButton = page.getByRole('button', { name: 'Continue' })
         this.youreAlmostDoneMessage = page.getByText(`You're almost done`)
+    }
+
+    async collectBookingDetails(): Promise<BookingDetails> {
+        // TODO: Return booking details from the payment page
+        return { scanName: '', locationName: '', address: '', dateTime: '', total: 0 }
     }
 
     async confirmPayment(): Promise<void> {

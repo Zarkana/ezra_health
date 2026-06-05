@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test'
 import { LoginPage, HomePage, SelectScanPage, ScheduleScanPage, PaymentPage } from '../pages/index'
+import BookingDetails from '../models/booking-details'
 
 const EMAIL = 'jsc942@gmail.com'
 // Presence validated by tests/global-setup.ts before any test runs.
@@ -59,6 +60,17 @@ test('User requesting a heart scan must answer yes to every question to proceed'
     await expect(selectScanPage.heartMriQuestionnaire.productNotForYouMessage).toBeVisible()
 })
 
-test.skip('Payment screen displays correct booking details', async ({ page }) => {
-    // TODO: implement test body and rename
+test('Payment screen displays correct booking details', async ({ page }) => {
+    const bookingDetails: BookingDetails = { scanName: 'MRI Scan', locationName: 'Park Ave', address: '', dateTime: '', total: 0 }
+    await selectScanPage.selectScan(bookingDetails['scanName'])
+    // TODO: Collect total into bookingDetails
+    const scheduleScanPage = await selectScanPage.continue()
+
+    await scheduleScanPage.selectLocation(bookingDetails['locationName'])
+    // TODO: Collect address into bookingDetails
+    // TODO: Collect chosen dateTime into bookingDetails in the format Jul 3, 2026 • 12:30 PM EDT
+    const paymentPage = await scheduleScanPage.scheduleNextAvailableDateTime()
+
+    const finalBookingDetails = await paymentPage.collectBookingDetails()
+    expect(bookingDetails).toEqual(finalBookingDetails)
 })
