@@ -24,8 +24,9 @@ export default class SelectScanPage extends BasePage {
     }
 
     async fillDemographicFields(sex: 'Male' | 'Female', dob: string): Promise<void> {
-        // These two fields do not always appear depending on whether the booking was partially completed or not
-        if (await this.sexAtBirthDropdown.isVisible()) {
+        await this.scans.first().waitFor()
+
+        if (await this.dateOfBirthField.isVisible()) {
             await this.dateOfBirthField.fill(dob)
         }
         if (await this.sexAtBirthDropdown.isVisible()) {

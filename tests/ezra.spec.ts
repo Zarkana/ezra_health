@@ -4,11 +4,17 @@ import { test, expect } from '@playwright/test'
 // Presence validated by tests/global-setup.ts before any test runs.
 const PASSWORD = process.env.EZRA_TEST_PASSWORD!
 
-// Known issues:
-// "No available slots": around every other run a calendar slot will show as available but then turn
-// into "No available slots" after clicking Continue, because the slot is no 
-// longer bookable by the time it's confirmed. This is probably a race condition due to the automation's speed.
-// "Failed": 
+/*
+Known product bugs:
+
+"No available slots": around every other run a calendar slot will show as available but then turn
+into "No available slots" after clicking Continue, because the slot is no longer bookable by the 
+time it's confirmed. This is probably a race condition due to the automation's speed.
+
+ "We could not process your request": After so many times searching for new available times due to the above 
+issue, an error screen appears stating that "We could not process your request".
+*/
+
 test('user can book an MRI scan', async ({page}) => {
     const loginPage = new LoginPage(page)
     await loginPage.goto()
@@ -26,7 +32,7 @@ test('user can book an MRI scan', async ({page}) => {
     const paymentPage = await scheduleScanPage.scheduleNextAvailableDateTime()
 
     await paymentPage.fillCardPaymentMethod(4242424242424242, '7/26', 111, 'United States', 96700)
-    await paymentPage.continueButton.click()
+    await paymentPage.continueButton.click({ position: { x: 65, y: 10 } })
 
     const youreAlmostDoneMessage = page.getByText(`You're almost done`)
     await youreAlmostDoneMessage.waitFor()
