@@ -19,7 +19,6 @@ test('user can book an MRI scan', async ({page}) => {
     await selectScanPage.continueButton.click()
 
     const scheduleScanPage = new ScheduleScanPage(page)
-    // await scheduleScanPage.stateDropdown
     await scheduleScanPage.selectLocation('Park Ave')
     // TODO: Choose first available date, not hardcoded
     await scheduleScanPage.scheduleDates([

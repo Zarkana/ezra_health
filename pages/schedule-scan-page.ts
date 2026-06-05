@@ -51,7 +51,7 @@ export default class ScheduleScanPage extends BasePage {
 
             // Use navigation to the payment page as the success signal.
             const booked = await this.page
-                .waitForURL('**/reserve-appointment**', { timeout: 8000 })
+                .waitForURL('**/reserve-appointment**', { timeout: 3000 })
                 .then(() => true)
                 .catch(() => false)
 
