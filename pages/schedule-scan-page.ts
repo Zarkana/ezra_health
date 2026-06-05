@@ -37,53 +37,43 @@ export default class ScheduleScanPage extends BasePage {
 
     async scheduleNextAvailableDateTime(): Promise<PaymentPage> {
         const dateTimePicker = new DateTimePicker(this)
-
         await dateTimePicker.enabledDates.first().waitFor({ state: 'visible', timeout: 15000 })
 
-        const maxAttempts = 12
-        let foundTimesInCurrentPass = false
+        const maxPasses = 5
 
-        for (let attempts = 0; attempts < maxAttempts; attempts++) {
-            const availableCount = await dateTimePicker.enabledDates.count()
-            if (availableCount === 0) {
-                // Calendar mid-refresh, wait for it to settle, then retry
+        // Each pass tries every enabled date once
+        for (let pass = 0; pass < maxPasses; pass++) {
+            const enabledCount = await dateTimePicker.enabledDates.count()
+            let anyDateHadTimes = false
+
+            for (let i = 0; i < enabledCount; i++) {
+                await dateTimePicker.pickNextAvailableDate(i)
+
+                const hasTimes = await dateTimePicker.pickNextAvailableTime()
+                if (!hasTimes) continue
+                anyDateHadTimes = true
+
+                // Click near the top of the button to avoid the "slot unavailable" banner
+                await this.continueButton.click({ position: { x: 65, y: 10 } })
+
+                // Navigation to the payment page means the booking was accepted
+                const booked = await this.page
+                    .waitForURL('**/reserve-appointment**', { timeout: 3000 })
+                    .then(() => true)
+                    .catch(() => false)
+                if (booked) return new PaymentPage(this.page)
+
+                // Wait for the calendar to finish re-rendering before retrying
                 await dateTimePicker.enabledDates.first().waitFor({ state: 'visible', timeout: 15000 })
-                continue
             }
 
-            // Cycle through enabled dates so we can retry the only one available
-            const dateIndex = attempts % availableCount
-
-            // Bail out if the previous full pass found zero time slots anywhere
-            if (dateIndex === 0 && attempts > 0) {
-                if (!foundTimesInCurrentPass) break
-                foundTimesInCurrentPass = false
+            // No date had any times, the calendar is empty
+            if (!anyDateHadTimes) {
+                break
             }
 
-            await dateTimePicker.pickNextAvailableDate(dateIndex)
-
-            // No times loaded for this date, move on immediately.
-            const hasTimes = await dateTimePicker.pickNextAvailableTime()
-            if (!hasTimes) continue
-
-            foundTimesInCurrentPass = true
-
-            // Click near the top of the button to avoid the "slot unavailable" banner
-            await this.continueButton.click({ position: { x: 65, y: 10 } })
-
-            // Use navigation to the payment page as the success signal
-            const booked = await this.page
-                .waitForURL('**/reserve-appointment**', { timeout: 3000 })
-                .then(() => true)
-                .catch(() => false)
-
-            if (booked) return new PaymentPage(this.page)
-
-            // End of a pass with no booking, give the backend a moment to refresh
-            if (dateIndex === availableCount - 1) await this.page.waitForTimeout(3000)
-
-            // Wait for the calendar to finish re-rendering before retrying
-            await dateTimePicker.enabledDates.first().waitFor({ state: 'visible', timeout: 15000 })
+            // Wait before the next pass
+            await this.page.waitForTimeout(3000)
         }
 
         throw new Error('Could not book an appointment: no available date/time slot found')
