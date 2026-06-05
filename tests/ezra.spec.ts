@@ -2,7 +2,7 @@ import DateInfo from '../models/date-info'
 import { LoginPage, HomePage, SelectScanPage, ScheduleScanPage, PaymentPage } from '../pages/index'
 import { test, expect } from '@playwright/test'
 
-test('user can complete booking', async ({page}) => {
+test('user can book an MRI scan', async ({page}) => {
     const login = new LoginPage(page)
     await login.goto()
     await login.login('jsc941@gmail.com', 'hihTtXbf8JCKXxX')
@@ -10,6 +10,7 @@ test('user can complete booking', async ({page}) => {
     // TODO: Have functions return next page objects
 
     const home = new HomePage(page)
+    await home.cancelBookingIfExists()
     await home.bookAScanButton.click()
 
     const selectScanPage = new SelectScanPage(page)
