@@ -5,7 +5,8 @@ import { URLs } from '../constants/urls';
 
 export default class LoginPage extends BasePage {
     readonly bookAScanButton: Locator
-    // readonly cancelRescheduleBookingButton: Locator
+    readonly rescheduleOrCancelButton: Locator
+    readonly noAppointmentsMessage: Locator
     readonly homeLink: Locator
     readonly reportsLink: Locator
     readonly invoicesLink: Locator
@@ -15,11 +16,28 @@ export default class LoginPage extends BasePage {
     constructor(page: Page) {
         super(page)
         this.bookAScanButton = page.getByRole('button', { name: 'Book a Scan'})
+        this.rescheduleOrCancelButton = page.getByRole('button', { name: 'Reschedule or Cancel'})
+        this.noAppointmentsMessage = page.getByText('We have no appointments', { exact: false})
         this.homeLink = page.getByRole('link', { name: 'Home'})
         this.reportsLink = page.getByRole('link', { name: 'Reports'})
         this.invoicesLink = page.getByRole('link', { name: 'invoices'})
         this.accountLink = page.getByRole('link', { name: 'Account'})
         this.signOut = page.getByRole('button', { name: 'Sign Out'})
+    }
+
+    async cancelBookingIfExists(): Promise<void> {
+        await Promise.race([
+            this.rescheduleOrCancelButton.waitFor({ state: 'visible' }),
+            this.noAppointmentsMessage.waitFor({ state: 'visible' }),
+        ]);
+        if (await this.rescheduleOrCancelButton.count()) {
+            await this.rescheduleOrCancelButton.click()
+            await this.page.getByRole('button', { name: 'Cancel', exact: true }).click()
+            await this.page.getByText('Another reason', {exact: true}).click()
+            await this.page.getByRole('textbox', { name: 'Please enter your answer here' }).fill('N/A')
+            await this.page.getByRole('button', { name: 'Cancel Scan'}).click()
+            await this.page.getByRole('button', { name: 'Back to Dashboard'}).click()
+        }
     }
 
     async goto(): Promise<void> {
