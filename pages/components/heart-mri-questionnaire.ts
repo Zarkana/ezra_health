@@ -1,5 +1,4 @@
-import { Page, Locator } from '@playwright/test'
-import { URLs } from '../../constants/urls';
+import { Locator } from '@playwright/test'
 import SelectScanPage from '../select-scan-page';
 
 
@@ -8,50 +7,30 @@ export default class HeartMriQuestionnaire {
     readonly questions: Locator
     readonly submitButton: Locator
 
-    constructor(scanPage: SelectScanPage) {
-        this.selectScanPage = scanPage
-        this.questions = scanPage.page.locator('options-container')
-        this.submitButton = scanPage.page.getByTestId('cac-prescreen-modal-submit-btn')
+    constructor(selectScanPage: SelectScanPage) {
+        this.selectScanPage = selectScanPage
+        this.questions = selectScanPage.page.locator('options-container')
+        this.submitButton = selectScanPage.page.getByTestId('cac-prescreen-modal-submit-btn')
     }
 
     async answerNoToAllQuestions(): Promise<void> {
-        await this.questions.first().waitFor()
-        const allQuestions = await this.questions.all()
-        for (const question of allQuestions) {
+        for (const question of await this.getAllQuestions()) {
             await this.clickNo(question)
         }
     }
 
     async answerYesToAllQuestions(): Promise<void> {
-        await this.questions.first().waitFor()
-        const allQuestions = await this.questions.all()
-        for (const question of allQuestions) {
+        for (const question of await this.getAllQuestions()) {
             await this.clickYes(question)
         }
     }
 
     async answerYesToQuestion(text: string): Promise<void> {
-        await this.questions.first().waitFor()
-        const allQuestions = await this.questions.all()
-        for (const question of allQuestions) {
-            const label = await question.textContent()
-            if (label?.toLowerCase().includes(text.toLowerCase())) {
-                await this.clickYes(question)
-                return
-            }
-        }
+        await this.clickYes(await this.findQuestion(text))
     }
 
     async answerNoToQuestion(text: string): Promise<void> {
-        await this.questions.first().waitFor()
-        const allQuestions = await this.questions.all()
-        for (const question of allQuestions) {
-            const label = await question.textContent()
-            if (label?.toLowerCase().includes(text.toLowerCase())) {
-                await this.clickNo(question)
-                return
-            }
-        }
+        await this.clickNo(await this.findQuestion(text))
     }
 
     async clickYes(question: Locator): Promise<void> {
@@ -60,5 +39,21 @@ export default class HeartMriQuestionnaire {
 
     async clickNo(question: Locator): Promise<void> {
         await question.getByRole('button', { name: 'No' }).click()
+    }
+
+    // Waits for the first question to render, then returns all of them.
+    private async getAllQuestions(): Promise<Locator[]> {
+        await this.questions.first().waitFor()
+        return await this.questions.all()
+    }
+
+    // Finds the first question whose label contains `text` (case-insensitive). Throws if none match.
+    private async findQuestion(text: string): Promise<Locator> {
+        const needle = text.toLowerCase()
+        for (const question of await this.getAllQuestions()) {
+            const label = (await question.textContent())?.toLowerCase() ?? ''
+            if (label.includes(needle)) return question
+        }
+        throw new Error(`No question matched: ${text}`)
     }
 }
