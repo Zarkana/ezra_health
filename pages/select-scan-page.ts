@@ -23,6 +23,16 @@ export default class SelectScanPage extends BasePage {
         this.continueButton = page.getByRole('button', { name: 'Continue' })
     }
 
+    async fillDemographicFields(sex: 'Male' | 'Female', dob: string): Promise<void> {
+        // These two fields do not always appear depending on whether the booking was partially completed or not
+        if (await this.sexAtBirthDropdown.isVisible()) {
+            await this.dateOfBirthField.fill(dob)
+        }
+        if (await this.sexAtBirthDropdown.isVisible()) {
+            await this.fillSexAtBirth(sex)
+        }
+    }
+
     async fillSexAtBirth(sex: 'Male' | 'Female'): Promise<void> {
         await this.sexAtBirthDropdown.click()
         await this.page.locator('.multiselect__content-wrapper .multiselect__element').getByText(sex, { exact: true }).click()

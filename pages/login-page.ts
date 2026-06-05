@@ -17,10 +17,6 @@ export default class LoginPage extends BasePage {
         this.submitButton = page.getByRole('button', { name: 'Submit' })
         this.acceptCookiesButton = page.getByRole('button', { name: 'Accept' })
     }
-    
-    async goto(): Promise<void> {
-        await this.page.goto(URLs.login)
-    }
 
     async login(username: string, password: string): Promise<HomePage> {
         await this.acceptCookiesButton.waitFor()
@@ -32,4 +28,7 @@ export default class LoginPage extends BasePage {
         return new HomePage(this.page)
     }
 
+    async goto(): Promise<void> {
+        await this.page.goto(URLs.login)
+    }
 }

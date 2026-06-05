@@ -14,7 +14,7 @@ export default class ScheduleScanPage extends BasePage {
 
     constructor(page: Page) {
         super(page)
-        this.continueButton = page.getByRole('button', { name: 'Continue'})
+        this.continueButton = page.getByRole('button', { name: 'Continue' })
         this.stateDropdown = page.locator('.city__selection .multiselect')
         this.findClosestLink = page.getByRole('button', { name: 'Find closest centers to me' })
         this.locations = page.locator('.location-cards')

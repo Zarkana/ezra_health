@@ -1,16 +1,19 @@
 import { Locator } from '@playwright/test'
 import SelectScanPage from '../select-scan-page';
+import { ScheduleScanPage } from '..';
 
 
 export default class HeartMriQuestionnaire {
     readonly selectScanPage: SelectScanPage
     readonly questions: Locator
     readonly submitButton: Locator
+    readonly productNotForYouMessage: Locator
 
     constructor(selectScanPage: SelectScanPage) {
         this.selectScanPage = selectScanPage
-        this.questions = selectScanPage.page.locator('options-container')
+        this.questions = selectScanPage.page.locator('.options-container')
         this.submitButton = selectScanPage.page.getByTestId('cac-prescreen-modal-submit-btn')
+        this.productNotForYouMessage = selectScanPage.page.getByText("We're sorry, this product isn't right for you.")
     }
 
     async answerNoToAllQuestions(): Promise<void> {
@@ -33,12 +36,21 @@ export default class HeartMriQuestionnaire {
         await this.clickNo(await this.findQuestion(text))
     }
 
+    async answerNoToFirstQuestion(): Promise<void> {
+        await this.clickNo(this.questions.first())
+    }
+
     async clickYes(question: Locator): Promise<void> {
         await question.getByRole('button', { name: 'Yes' }).click()
     }
 
     async clickNo(question: Locator): Promise<void> {
         await question.getByRole('button', { name: 'No' }).click()
+    }
+
+    async submit(): Promise<ScheduleScanPage> {
+        await this.submitButton.click()
+        return new ScheduleScanPage(this.selectScanPage.page)
     }
 
     // Waits for the first question to render, then returns all of them
