@@ -98,7 +98,7 @@ export default class DateTimePicker {
     }
 
     async getCurrentMonthYear(): Promise<DateInfo> {
-        const currentMonthYear = await this.calendarTitle.textContent() ?? ''
+        const currentMonthYear = (await this.calendarTitle.textContent() ?? '').trim()
         const monthYearStrings = currentMonthYear.split(' ')
         return new DateInfo('', 0, monthYearStrings[0], parseInt(monthYearStrings[1]))
     }

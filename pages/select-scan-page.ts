@@ -48,7 +48,7 @@ export default class SelectScanPage extends BasePage {
         const allScans = await this.scans.all()
         for (const scanLocator of allScans) {
             const title = scanLocator.locator('.encounter-title')
-            if (await title.textContent() == scan) {
+            if ((await title.textContent())?.trim() == scan) {
                 return scanLocator
             }
         }
