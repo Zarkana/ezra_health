@@ -1,8 +1,24 @@
-import { LoginPage, HomePage, SelectScanPage, ScheduleScanPage, PaymentPage } from '../pages/index'
 import { test, expect } from '@playwright/test'
+import { LoginPage, HomePage, SelectScanPage, ScheduleScanPage, PaymentPage } from '../pages/index'
 
+const EMAIL = 'jsc942@gmail.com'
 // Presence validated by tests/global-setup.ts before any test runs.
 const PASSWORD = process.env.EZRA_TEST_PASSWORD!
+
+// Shared setup: log in, clear any prior state, and land on the scan-selection
+// page with demographic fields filled. Assigned in beforeEach so each test
+// gets a fresh instance bound to its own page fixture.
+let selectScanPage: SelectScanPage
+
+test.beforeEach(async ({ page }) => {
+    const loginPage = new LoginPage(page)
+    await loginPage.goto()
+    const homePage = await loginPage.login(EMAIL, PASSWORD)
+    await homePage.confirmTimezoneIfExists()
+    await homePage.cancelBookingIfExists()
+    selectScanPage = await homePage.bookAScan()
+    await selectScanPage.fillDemographicFields('Male', '04/05/1990')
+})
 
 /*
 Known product bugs:
@@ -19,16 +35,7 @@ neither have an active booking on the dashboard, but they also do not have the t
 listed at the top of the select scan page, but the page assumes that the user does have an active booking.
 */
 
-test('user can book an MRI scan', async ({page}) => {
-    const loginPage = new LoginPage(page)
-    await loginPage.goto()
-    const homePage = await loginPage.login('jsc942@gmail.com', PASSWORD)
-    // Confirm your time zone
-    await homePage.confirmTimezoneIfExists()
-    await homePage.cancelBookingIfExists()
-    const selectScanPage = await homePage.bookAScan()
-
-    await selectScanPage.fillDemographicFields('Male', '04/05/1990')
+test('user can book an MRI scan', async () => {
     await selectScanPage.selectScan('MRI Scan')
     const scheduleScanPage = await selectScanPage.continue()
 
@@ -36,27 +43,18 @@ test('user can book an MRI scan', async ({page}) => {
     const paymentPage = await scheduleScanPage.scheduleNextAvailableDateTime()
 
     await paymentPage.fillCardPaymentMethod(4242424242424242, '7/26', 111, 'United States', 96700)
-    await paymentPage.continueButton.click({ position: { x: 65, y: 10 } })
+    await paymentPage.confirmPayment()
 
-    const youreAlmostDoneMessage = page.getByText(`You're almost done`)
-    await youreAlmostDoneMessage.waitFor()
-    await expect(youreAlmostDoneMessage).toBeVisible()
+    await paymentPage.youreAlmostDoneMessage.waitFor()
+    await expect(paymentPage.youreAlmostDoneMessage).toBeVisible()
 })
 
-test('User requesting a heart scan must answer yes to every question to proceed', async ({ page }) => {
-    const loginPage = new LoginPage(page)
-    await loginPage.goto()
-    const homePage = await loginPage.login('jsc942@gmail.com', PASSWORD)
-    await homePage.confirmTimezoneIfExists()
-    await homePage.cancelBookingIfExists()
-    const selectScanPage = await homePage.bookAScan()
-
-    await selectScanPage.fillDemographicFields('Male', '04/05/1990')
+test('User requesting a heart scan must answer yes to every question to proceed', async () => {
     await selectScanPage.selectScan('Heart CT Scan')
     await selectScanPage.continue()
     await selectScanPage.heartMriQuestionnaire.answerYesToAllQuestions()
     await selectScanPage.heartMriQuestionnaire.answerNoToFirstQuestion()
-    const scheduleScanPage =  await selectScanPage.heartMriQuestionnaire.submit()
+    await selectScanPage.heartMriQuestionnaire.submit()
 
     await expect(selectScanPage.heartMriQuestionnaire.productNotForYouMessage).toBeVisible()
 })

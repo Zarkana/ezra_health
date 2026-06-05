@@ -25,6 +25,7 @@ export default class paymentPage extends BasePage {
     // TODO: Add fields
 
     readonly continueButton: Locator
+    readonly youreAlmostDoneMessage: Locator
     private readonly cardFrame: FrameLocator
 
     constructor(page: Page) {
@@ -36,6 +37,12 @@ export default class paymentPage extends BasePage {
         this.countryDropdown = this.cardFrame.getByLabel('Country')
         this.zipCodeField = this.cardFrame.getByRole('textbox', { name: 'ZIP code' })
         this.continueButton = page.getByRole('button', { name: 'Continue' })
+        this.youreAlmostDoneMessage = page.getByText(`You're almost done`)
+    }
+
+    async confirmPayment(): Promise<void> {
+        // Click near the top of the button to avoid any overlapping banner
+        await this.continueButton.click({ position: { x: 65, y: 10 } })
     }
 
     async fillCardPaymentMethod(cardNumber: number, expiration: string, securityCode: number, country: string, zipCode: number): Promise<void> {
