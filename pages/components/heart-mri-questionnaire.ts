@@ -41,13 +41,12 @@ export default class HeartMriQuestionnaire {
         await question.getByRole('button', { name: 'No' }).click()
     }
 
-    // Waits for the first question to render, then returns all of them.
+    // Waits for the first question to render, then returns all of them
     private async getAllQuestions(): Promise<Locator[]> {
         await this.questions.first().waitFor()
         return await this.questions.all()
     }
 
-    // Finds the first question whose label contains `text` (case-insensitive). Throws if none match.
     private async findQuestion(text: string): Promise<Locator> {
         const needle = text.toLowerCase()
         for (const question of await this.getAllQuestions()) {
