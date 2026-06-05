@@ -20,7 +20,6 @@ export default class ScheduleScanPage extends BasePage {
         this.locations = page.locator('.location-cards')
     }
 
-    // TODO: Base page iterate over collection of locators and click first with included text
     async selectLocation(text: string): Promise<void> {
         await this.locations.first().waitFor()
         await this.locations.getByText(text, { exact: true }).click()
