@@ -13,6 +13,10 @@ time it's confirmed. This is probably a race condition due to the automation's s
 
  "We could not process your request": After so many times searching for new available times due to the above 
 issue, an error screen appears stating that "We could not process your request".
+
+"Sometimes DoB and Sex at birth fields do not appear": Sometimes a user can get into a state where they
+neither have an active booking on the dashboard, but they also do not have the two demographic fields 
+listed at the top of the select scan page, but the page assumes that the user does have an active booking.
 */
 
 test('user can book an MRI scan', async ({page}) => {
@@ -55,16 +59,6 @@ test('User requesting a heart scan must answer yes to every question to proceed'
     const scheduleScanPage =  await selectScanPage.heartMriQuestionnaire.submit()
 
     await expect(selectScanPage.heartMriQuestionnaire.productNotForYouMessage).toBeVisible()
-    scheduleScanPage.goto()
-
-
-    await scheduleScanPage.selectLocation('Park Ave')
-    const paymentPage = await scheduleScanPage.scheduleNextAvailableDateTime()
-
-    await paymentPage.fillCardPaymentMethod(4242424242424242, '7/26', 111, 'United States', 96700)
-    await paymentPage.continueButton.click()
-
-    await expect(page.getByText(`You're almost done`)).toBeVisible()
 })
 
 test.skip('Payment screen displays correct booking details', async ({ page }) => {

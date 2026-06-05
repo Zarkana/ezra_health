@@ -5,6 +5,7 @@ import HomePage from './home-page';
 
 
 export default class LoginPage extends BasePage {
+    readonly signInMessage: Locator
     readonly usernameField: Locator
     readonly passwordField: Locator
     readonly submitButton: Locator
@@ -12,6 +13,7 @@ export default class LoginPage extends BasePage {
 
     constructor(page: Page) {
         super(page)
+        this.signInMessage = page.getByText('Please sign in to your account')
         this.usernameField = page.getByRole('textbox', { name: 'Email' })
         this.passwordField = page.getByRole('textbox', { name: 'Password' })
         this.submitButton = page.getByRole('button', { name: 'Submit' })
