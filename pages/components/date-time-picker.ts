@@ -28,6 +28,30 @@ export default class DateTimePicker {
         await this.pickTime(dateInfo.time)
     }
 
+    async pickNextAvailableDate(index: number = 0): Promise<void> {
+        const maxMonths = 12
+        for (let i = 0; i < maxMonths; i++) {
+            const firstEnabled = this.enabledDates.nth(index)
+            try {
+                // Waits through the availability-loading state. Only times out when
+                // the month genuinely has no bookable days.
+                await firstEnabled.waitFor({ state: 'visible', timeout: 10000 })
+                await firstEnabled.click()
+                return
+            } catch {
+                // No availability this month — advance to the next one if we can.
+                if (await this.nextMonthButton.isDisabled()) break
+                await this.nextMonthButton.click()
+                await this.waitForDates()
+            }
+        }
+        throw new Error('No available date found within the next 12 months')
+    }
+
+    async pickNextAvailableTime(index: number = 0): Promise<void> {
+        await this.times.filter({ visible: true }).nth(index).click()
+    }
+
     async pickDate(date: DateInfo): Promise<void> {
         await this.pickMonth(date)
         const matchingDates = this.dates.getByText(`${date.day}`, { exact: true })

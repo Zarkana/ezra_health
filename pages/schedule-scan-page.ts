@@ -29,6 +29,34 @@ export default class ScheduleScanPage extends BasePage {
         await this.locations.getByText('View on map').click()
     }
 
+    async scheduleNextAvailableDate(): Promise<void> {
+        const dateTimePicker = new DateTimePicker(this)
+        await dateTimePicker.pickNextAvailableDate()
+    }
+
+    async scheduleNextAvailableDateTime(): Promise<void> {
+        const dateTimePicker = new DateTimePicker(this)
+        const maxAttempts = await dateTimePicker.enabledDates.count()
+
+        const noSlotsLocator = this.page.getByText('No available slots')
+
+        for (let attempts = 0; attempts < maxAttempts; attempts++) {
+            await dateTimePicker.pickNextAvailableDate(attempts)
+            await dateTimePicker.pickNextAvailableTime()
+            await this.continueButton.click()
+
+            const hasNoSlots = await noSlotsLocator
+                .isVisible({ timeout: 3000 })
+                .catch(() => false)
+
+            if (hasNoSlots) {
+                continue
+            }
+
+            return
+        }
+    }
+
     async scheduleDates(dates: DateInfo[]): Promise<void> {
         for(const dateInfo of dates) {
             const dateTimePicker = new DateTimePicker(this)
