@@ -1,8 +1,6 @@
 import { Locator, Page } from '@playwright/test'
 import { BasePage } from './base-page'
 import { URLs } from '../constants/urls'
-import DateInfo from '../models/date-info'
-import DateTimePicker from './components/date-time-picker'
 
 export default class paymentPage extends BasePage {
     

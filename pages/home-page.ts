@@ -3,7 +3,7 @@ import { BasePage } from './base-page'
 import { URLs } from '../constants/urls';
 
 
-export default class LoginPage extends BasePage {
+export default class HomePage extends BasePage {
     readonly bookAScanButton: Locator
     readonly rescheduleOrCancelButton: Locator
     readonly noAppointmentsMessage: Locator
