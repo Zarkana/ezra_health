@@ -16,25 +16,30 @@ export default class paymentPage extends BasePage {
 
     //  Bank
 
+    // TODO: Add fields
+
     // Affirm
 
+    // TODO: Add fields
+
     // Klarna
+
+    // TODO: Add fields
 
     readonly continueButton: Locator
 
     constructor(page: Page) {
         super(page)
-        this.cardNumberField = page.frameLocator('iframe[title="Secure payment input frame"]').getByRole('textbox', { name: 'Card number' })
-        this.expirationDateField = page.frameLocator('iframe[title="Secure payment input frame"]').getByRole('textbox', { name: 'Expiration date MM / YY' })
-        this.securityCodeField = page.frameLocator('iframe[title="Secure payment input frame"]').getByRole('textbox', { name: 'Security code' })
-        this.countryDropdown = page.frameLocator('iframe[title="Secure payment input frame"]').getByLabel('Country')
-        this.zipCodeField = page.frameLocator('iframe[title="Secure payment input frame"]').getByRole('textbox', { name: 'ZIP code' })
+        this.cardNumberField = page.frameLocator('iframe[src*="elements-inner-accessory-target"]').getByRole('textbox', { name: 'Card number' })
+        this.expirationDateField = page.frameLocator('iframe[src*="elements-inner-accessory-target"]').getByRole('textbox', { name: 'Expiration date MM / YY' })
+        this.securityCodeField = page.frameLocator('iframe[src*="elements-inner-accessory-target"]').getByRole('textbox', { name: 'Security code' })
+        this.countryDropdown = page.frameLocator('iframe[src*="elements-inner-accessory-target"]').getByLabel('Country')
+        this.zipCodeField = page.frameLocator('iframe[src*="elements-inner-accessory-target"]').getByRole('textbox', { name: 'ZIP code' })
 
         this.continueButton = page.getByRole('button', { name: 'Continue'})
     }
 
     async fillCardPaymentMethod(cardNumber: number, expiration: string, securityCode: number, country: string, zipCode: number): Promise<void> {
-        await this.expandPaymentMethod('Bank')
         await this.expandPaymentMethod('Card')
         await this.cardNumberField.fill(cardNumber.toString())
         await this.expirationDateField.fill(expiration)
@@ -46,8 +51,19 @@ export default class paymentPage extends BasePage {
     async expandPaymentMethod(
         paymentMethod: 'Card' | 'Bank' | 'Affirm' | 'Klarna'
     ): Promise<void> {
-        const frame = this.page.frameLocator('iframe[title="Secure payment input frame"]');
-        await frame.getByRole('radio', { name: paymentMethod }).click();
+        const frame = this.page.frameLocator('iframe[src*="elements-inner-accessory-target"]')
+        const button = frame.locator('.p-AccordionButton').filter({ hasText: paymentMethod })
+
+        // Already expanded — nothing to do (and avoid toggling it shut).
+        if ((await button.getAttribute('aria-expanded')) === 'true') return
+
+        await button.focus()
+        await this.page.keyboard.press('Enter')
+
+        // Confirm the section actually expanded.
+        await frame.locator('.p-AccordionButton[aria-expanded="true"]')
+            .filter({ hasText: paymentMethod })
+            .waitFor({ timeout: 10000 })
     }
 
     async goto(): Promise<void> {
