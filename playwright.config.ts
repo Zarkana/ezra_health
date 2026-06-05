@@ -1,18 +1,16 @@
 import { defineConfig, devices } from '@playwright/test';
 
-/**
- * Read environment variables from file.
- * https://github.com/motdotla/dotenv
- */
-// import dotenv from 'dotenv';
-// import path from 'path';
-// dotenv.config({ path: path.resolve(__dirname, '.env') });
+// Load variables from .env into process.env (Node 20.6+).
+// The file is optional — vars set in the shell still work.
+try { process.loadEnvFile() } catch { /* no .env file present */ }
 
 /**
  * See https://playwright.dev/docs/test-configuration.
  */
 export default defineConfig({
   testDir: './tests',
+  /* Validates required environment variables before any test runs. */
+  globalSetup: require.resolve('./tests/global-setup'),
   /* Tests share a single staging account so must not run in parallel */
   fullyParallel: false,
   /* Fail the build on CI if you accidentally left test.only in the source code. */

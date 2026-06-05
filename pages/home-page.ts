@@ -5,6 +5,7 @@ import SelectScanPage from './select-scan-page';
 
 
 export default class HomePage extends BasePage {
+    readonly confirmYourTimeZoneMessage: Locator
     readonly bookAScanButton: Locator
     readonly rescheduleOrCancelButton: Locator
     readonly noAppointmentsMessage: Locator
@@ -16,6 +17,7 @@ export default class HomePage extends BasePage {
 
     constructor(page: Page) {
         super(page)
+        this.confirmYourTimeZoneMessage = page.getByText('Confirm your time zone')
         this.bookAScanButton = page.getByRole('button', { name: 'Book a Scan' })
         this.rescheduleOrCancelButton = page.getByRole('button', { name: 'Reschedule or Cancel' })
         this.noAppointmentsMessage = page.getByText('We have no appointments', { exact: false })
@@ -24,6 +26,12 @@ export default class HomePage extends BasePage {
         this.invoicesLink = page.getByRole('link', { name: 'invoices' })
         this.accountLink = page.getByRole('link', { name: 'Account' })
         this.signOut = page.getByRole('button', { name: 'Sign Out' })
+    }
+
+    async confirmTimezoneIfExists(): Promise<void> {
+        if (await this.confirmYourTimeZoneMessage.count()) {
+            await this.page.getByRole('button', {name: 'Confirm'}).click()
+        }
     }
 
     async cancelBookingIfExists(): Promise<void> {
