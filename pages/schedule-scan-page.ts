@@ -36,25 +36,29 @@ export default class ScheduleScanPage extends BasePage {
 
     async scheduleNextAvailableDateTime(): Promise<void> {
         const dateTimePicker = new DateTimePicker(this)
-        const maxAttempts = await dateTimePicker.enabledDates.count()
 
-        const noSlotsLocator = this.page.getByText('No available slots')
+        await dateTimePicker.enabledDates.first().waitFor({ state: 'visible', timeout: 15000 })
+
+        const maxAttempts = 20
 
         for (let attempts = 0; attempts < maxAttempts; attempts++) {
+            const availableCount = await dateTimePicker.enabledDates.count()
+            if (attempts >= availableCount) break
+
             await dateTimePicker.pickNextAvailableDate(attempts)
             await dateTimePicker.pickNextAvailableTime()
             await this.continueButton.click()
 
-            const hasNoSlots = await noSlotsLocator
-                .isVisible({ timeout: 3000 })
+            // Use navigation to the payment page as the success signal.
+            const booked = await this.page
+                .waitForURL('**/reserve-appointment**', { timeout: 8000 })
+                .then(() => true)
                 .catch(() => false)
 
-            if (hasNoSlots) {
-                continue
-            }
-
-            return
+            if (booked) return
         }
+
+        throw new Error('Could not book an appointment: no available date/time slot found')
     }
 
     async scheduleDates(dates: DateInfo[]): Promise<void> {

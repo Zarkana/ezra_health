@@ -35,7 +35,7 @@ export default class DateTimePicker {
             try {
                 // Waits through the availability-loading state. Only times out when
                 // the month genuinely has no bookable days.
-                await firstEnabled.waitFor({ state: 'visible', timeout: 10000 })
+                await firstEnabled.waitFor({ state: 'visible', timeout: 3000 })
                 await firstEnabled.click()
                 return
             } catch {
@@ -49,6 +49,7 @@ export default class DateTimePicker {
     }
 
     async pickNextAvailableTime(index: number = 0): Promise<void> {
+        await this.waitForTimes()
         await this.times.filter({ visible: true }).nth(index).click()
     }
 
