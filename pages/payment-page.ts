@@ -52,7 +52,7 @@ export default class paymentPage extends BasePage {
         const frame = this.page.frameLocator('iframe[src*="elements-inner-accessory-target"]')
         const button = frame.locator('.p-AccordionButton').filter({ hasText: paymentMethod })
 
-        // Already expanded — nothing to do (and avoid toggling it shut).
+        // If already expanded do nothing
         if ((await button.getAttribute('aria-expanded')) === 'true') return
 
         await button.focus()
