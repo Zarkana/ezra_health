@@ -1,6 +1,7 @@
 import { Page, Locator } from '@playwright/test'
 import { BasePage } from './base-page'
 import { URLs } from '../constants/urls';
+import SelectScanPage from './select-scan-page';
 
 
 export default class HomePage extends BasePage {
@@ -39,6 +40,11 @@ export default class HomePage extends BasePage {
             await this.page.getByRole('button', { name: 'Back to Dashboard'}).click()
             await this.page.waitForURL(URLs.home)
         }
+    }
+
+    async bookAScan(): Promise<SelectScanPage> {
+        await this.bookAScanButton.click()
+        return new SelectScanPage(this.page)
     }
 
     async goto(): Promise<void> {

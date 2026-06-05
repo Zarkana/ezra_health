@@ -2,6 +2,7 @@ import { Page, Locator } from '@playwright/test'
 import { BasePage } from './base-page'
 import { URLs } from '../constants/urls';
 import HeartMriQuestionnaire from './components/heart-mri-questionnaire';
+import ScheduleScanPage from './schedule-scan-page';
 
 
 export default class SelectScanPage extends BasePage {
@@ -54,6 +55,13 @@ export default class SelectScanPage extends BasePage {
         }
         throw(`Could not find scan "${scan}".`)
     }
+
+    async continue(): Promise<ScheduleScanPage> {
+        await this.continueButton.click()
+
+        return new ScheduleScanPage(this.page)
+    }
+
 
     async goto(): Promise<void> {
         await this.page.goto(URLs.selectScan)

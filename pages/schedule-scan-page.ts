@@ -3,6 +3,7 @@ import { BasePage } from './base-page'
 import { URLs } from '../constants/urls';
 import DateTimePicker from './components/date-time-picker';
 import DateInfo from '../models/date-info';
+import { PaymentPage } from '.';
 
 
 export default class ScheduleScanPage extends BasePage {
@@ -34,7 +35,7 @@ export default class ScheduleScanPage extends BasePage {
         await dateTimePicker.pickNextAvailableDate()
     }
 
-    async scheduleNextAvailableDateTime(): Promise<void> {
+    async scheduleNextAvailableDateTime(): Promise<PaymentPage> {
         const dateTimePicker = new DateTimePicker(this)
 
         await dateTimePicker.enabledDates.first().waitFor({ state: 'visible', timeout: 15000 })
@@ -55,7 +56,8 @@ export default class ScheduleScanPage extends BasePage {
                 .then(() => true)
                 .catch(() => false)
 
-            if (booked) return
+            if (booked) return new PaymentPage(this.page)
+
         }
 
         throw new Error('Could not book an appointment: no available date/time slot found')

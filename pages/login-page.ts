@@ -1,6 +1,7 @@
 import { Page, Locator } from '@playwright/test'
 import { BasePage } from './base-page'
 import { URLs } from '../constants/urls';
+import HomePage from './home-page';
 
 
 export default class LoginPage extends BasePage {
@@ -21,13 +22,14 @@ export default class LoginPage extends BasePage {
         await this.page.goto(URLs.login)
     }
 
-    async login(username: string, password: string): Promise<void> {
+    async login(username: string, password: string): Promise<HomePage> {
         await this.acceptCookiesButton.waitFor()
         await this.acceptCookiesButton.click()
         await this.usernameField.fill(username)
         await this.passwordField.fill(password)
         await this.submitButton.click()
         await this.page.waitForURL(URLs.home)
+        return new HomePage(this.page)
     }
 
 }
