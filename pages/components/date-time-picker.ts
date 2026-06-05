@@ -7,6 +7,7 @@ import DateInfo from '../../models/date-info';
 export default class DateTimePicker {
     readonly scheduleScanPage: ScheduleScanPage
     readonly dates: Locator
+    readonly enabledDates: Locator
     readonly times: Locator
     readonly calendarTitle: Locator
     readonly prevMonthButton: Locator
@@ -15,9 +16,10 @@ export default class DateTimePicker {
     constructor(scheduleScanPage: ScheduleScanPage) {
         this.scheduleScanPage = scheduleScanPage
         this.calendarTitle = this.scheduleScanPage.page.locator('.calendar-title')
-        this.prevMonthButton = this.calendarTitle.locator('arrows').getByRole('button').nth(0)
-        this.nextMonthButton = this.calendarTitle.locator('arrows').getByRole('button').nth(1)
+        this.prevMonthButton = this.calendarTitle.locator('.arrows').getByRole('button').nth(0)
+        this.nextMonthButton = this.calendarTitle.locator('.arrows').getByRole('button').nth(1)
         this.dates = scheduleScanPage.page.locator('//*[contains(@class, "vc-day-content")]/div[2]')
+        this.enabledDates = scheduleScanPage.page.locator('.vuecal__cell:not(.vuecal__cell--disabled):not(.vuecal__cell--out-of-scope) .vc-day-content')
         this.times = scheduleScanPage.page.locator('.appointments__individual-appointment')
     }
 
@@ -39,7 +41,6 @@ export default class DateTimePicker {
         } else {
             throw(`Calendar had more matching dates than anticipated: ${matchingDateCount}`)
         }
-        
     }
 
     async pickTime(time: string): Promise<void> {
