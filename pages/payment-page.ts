@@ -42,8 +42,19 @@ export default class paymentPage extends BasePage {
     }
 
     async collectBookingDetails(): Promise<BookingDetails> {
-        // TODO: Return booking details from the payment page
-        return { scanName: '', locationName: '', address: '', dateTime: '', total: 0 }
+        const pricing = this.page.locator('.pricing-descriptions')
+        await pricing.waitFor()
+        const scanName = ((await pricing.locator('.__plan').textContent()) ?? '').trim()
+        const locationName = ((await pricing.locator('.__center').textContent()) ?? '').trim()
+        const address = (((await pricing.locator('.__address').textContent()) ?? '').trim()).replace(/\s+/g, ' ')
+        const rawDateTime = ((await pricing.locator('.__date').textContent()) ?? '').trim()
+        // Strip the trailing timezone (e.g. " EDT" or " EST") so it matches what we expect
+        const dateTime = rawDateTime.replace(/\s+E[DS]T$/, '')
+        const totalText = ((await pricing.locator('.__total .h4').textContent()) ?? '').trim()
+        // Capture optional decimal so "$999" and "$999.00" would both parse correctly
+        const totalMatch = totalText.match(/\$([\d,]+(?:\.\d+)?)/)
+        const total = totalMatch ? parseFloat(totalMatch[1].replace(/,/g, '')) : 0
+        return { scanName, locationName, address, dateTime, total }
     }
 
     async confirmPayment(): Promise<void> {

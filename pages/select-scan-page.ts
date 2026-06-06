@@ -44,6 +44,14 @@ export default class SelectScanPage extends BasePage {
         await scanCard.click()
     }
 
+    async getScanPrice(scan: string): Promise<number> {
+        const scanCard = await this.getScan(scan)
+        const priceText = ((await scanCard.locator('.encounter-card-price').textContent()) ?? '').trim()
+        // Handles both decimal and not decimal
+        const match = priceText.match(/\$([\d,]+(?:\.\d+)?)/)
+        return match ? parseFloat(match[1].replace(/,/g, '')) : 0
+    }
+
     // Finds the scan card whose title equals `scan`. Throws if none match.
     async getScan(scan: string): Promise<Locator> {
         await this.scans.first().waitFor()

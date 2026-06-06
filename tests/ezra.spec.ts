@@ -60,16 +60,22 @@ test('User requesting a heart scan must answer yes to every question to proceed'
     await expect(selectScanPage.heartMriQuestionnaire.productNotForYouMessage).toBeVisible()
 })
 
-test('Payment screen displays correct booking details', async ({ page }) => {
-    const bookingDetails: BookingDetails = { scanName: 'MRI Scan', locationName: 'Park Ave', address: '', dateTime: '', total: 0 }
-    await selectScanPage.selectScan(bookingDetails['scanName'])
-    // TODO: Collect total into bookingDetails
+test('Payment screen displays correct booking details', async () => {
+    const bookingDetails: BookingDetails = {
+        scanName: 'MRI Scan',
+        locationName: 'Park Ave',
+        address: '',
+        dateTime: '',
+        total: 0,
+    }
+    bookingDetails.total = await selectScanPage.getScanPrice(bookingDetails.scanName)
+    await selectScanPage.selectScan(bookingDetails.scanName)
     const scheduleScanPage = await selectScanPage.continue()
 
-    await scheduleScanPage.selectLocation(bookingDetails['locationName'])
-    // TODO: Collect address into bookingDetails
-    // TODO: Collect chosen dateTime into bookingDetails in the format Jul 3, 2026 • 12:30 PM EDT
+    await scheduleScanPage.selectLocation(bookingDetails.locationName)
+    bookingDetails.address = await scheduleScanPage.getLocationAddress(bookingDetails.locationName)
     const paymentPage = await scheduleScanPage.scheduleNextAvailableDateTime()
+    bookingDetails.dateTime = scheduleScanPage.selectedDateTime
 
     const finalBookingDetails = await paymentPage.collectBookingDetails()
     expect(bookingDetails).toEqual(finalBookingDetails)
