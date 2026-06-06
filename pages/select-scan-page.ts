@@ -52,7 +52,7 @@ export default class SelectScanPage extends BasePage {
         return match ? parseFloat(match[1].replace(/,/g, '')) : 0
     }
 
-    // Finds the scan card whose title equals `scan`. Throws if none match.
+    // Finds the scan card whose title equals `scan`. Throws if none match
     async getScan(scan: string): Promise<Locator> {
         await this.scans.first().waitFor()
         for (const scanCard of await this.scans.all()) {

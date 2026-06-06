@@ -43,6 +43,23 @@
 - User privacy is critical in healthcare.
 - knowing that a users account will logout after the timeout period of inactivity is a critical starting point for ensuring privacy.
 
+# Found Product Bugs
+
+These were observed while implementing the automation against the staging app.
+
+## Available calendar slot becomes unavailable after Continue
+Around every other run, a slot the calendar shows as available rejects with *"No available slots, please select another day"* once Continue is clicked. It seems to be a race condition exposed by automation speed, and is especially reproducible right after a cancellation, where the just-freed slot stays transiently unbookable for several seconds before the backend refreshes.
+
+**Test handles it:** `ScheduleScanPage.scheduleNextAvailableDateTime()` cycles through every enabled date for up to 5 passes, waiting between passes for the backend to refresh availability.
+
+## "We could not process your request" error screen
+After enough back-to-back retries against the bug above, an error screen appears with the message *"We could not process your request"* and the booking flow fails entirely. Triggered by aggressive slot-retry attempts.
+
+## DoB / Sex-at-birth fields sometimes don't render
+A user can land on the Select Scan page with no active booking on the dashboard but *without* the two demographic fields at the top, the page behaves as if those fields have already been filled. Anything assuming those fields are present will hang or fail.
+
+**Test handles it:** `SelectScanPage.fillDemographicFields()` waits for the page to render, then checks each field's visibility before filling it. Tests proceed cleanly whether the fields appear or not.
+
 # Privacy Integration Test
 
 ## Part 1 - Privacy integration test case

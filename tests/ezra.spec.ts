@@ -21,21 +21,6 @@ test.beforeEach(async ({ page }) => {
     await selectScanPage.fillDemographicFields('Male', '04/05/1990')
 })
 
-/*
-Known product bugs:
-
-"No available slots": around every other run a calendar slot will show as available but then turn
-into "No available slots" after clicking Continue, because the slot is no longer bookable by the 
-time it's confirmed. This is probably a race condition due to the automation's speed.
-
- "We could not process your request": After so many times searching for new available times due to the above 
-issue, an error screen appears stating that "We could not process your request".
-
-"Sometimes DoB and Sex at birth fields do not appear": Sometimes a user can get into a state where they
-neither have an active booking on the dashboard, but they also do not have the two demographic fields 
-listed at the top of the select scan page, but the page assumes that the user does have an active booking.
-*/
-
 test('user can book an MRI scan', async () => {
     await selectScanPage.selectScan('MRI Scan')
     const scheduleScanPage = await selectScanPage.continue()

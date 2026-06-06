@@ -35,7 +35,7 @@ export default class HomePage extends BasePage {
     }
 
     async cancelBookingIfExists(): Promise<void> {
-        // Wait for the home page to settle on either the existing-booking or no-booking state.
+        // Wait for the home page to settle on either the existing-booking or no-booking state
         await Promise.race([
             this.rescheduleOrCancelButton.waitFor({ state: 'visible', timeout: 30000 }),
             this.noAppointmentsMessage.waitFor({ state: 'visible', timeout: 30000 }),

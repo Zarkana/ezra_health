@@ -26,19 +26,18 @@ export default class ScheduleScanPage extends BasePage {
         await this.locations.getByText(text, { exact: true }).click()
     }
 
-    // Reads the street address shown on the location card whose name matches.
+    // Reads the street address shown on the location card whose name matches
     async getLocationAddress(name: string): Promise<string> {
         const card = this.page.locator('.location-card').filter({
             has: this.page.locator('.location-card__name', { hasText: name }),
         })
         const raw = (await card.locator('.location-card__street').textContent()) ?? ''
-        // Collapse runs of whitespace — the payment-page version of the
-        // same address sometimes contains an extra space after the comma.
+        // Remove whitespace
         return raw.trim().replace(/\s+/g, ' ')
     }
 
-    // Reads the currently picked date+time from the "You have selected" pane.
-    // Format example: "Jun 10, 2026 • 1:00 PM" (no timezone — that's only on the payment page).
+    // Reads the currently picked date+time from the "You have selected" pane
+    // Format example: "Jun 10, 2026 • 1:00 PM" (no timezone — that's only on the payment page)
     async getSelectedDateTime(): Promise<string> {
         const selected = this.page.locator('.bookings__individual-booking button.--selected').first()
         return ((await selected.textContent()) ?? '').trim()

@@ -28,7 +28,7 @@ export default class DateTimePicker {
         await this.pickTime(dateInfo.time)
     }
 
-    // Walks forward through months until an enabled date exists at `index`.
+    // Walks forward through months until an enabled date exists at `index`
     async pickNextAvailableDate(index: number = 0): Promise<void> {
         const maxMonths = 12
         for (let i = 0; i < maxMonths; i++) {
@@ -46,7 +46,7 @@ export default class DateTimePicker {
         throw new Error('No available date found within the next 12 months')
     }
 
-    // Returns false when no time slots load so the caller can move on without catching.
+    // Returns false when no time slots load so the caller can move on without catching
     async pickNextAvailableTime(index: number = 0): Promise<boolean> {
         try {
             await this.times.first().waitFor({ state: 'visible', timeout: 6000 })
