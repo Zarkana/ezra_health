@@ -78,7 +78,7 @@ The 3 test cases I chose to automated are as follows:
   - e.g. incorrect price, incorrect location, incorrect date/time
 
 **Reasons for not prioritizing automating the other test cases**:
-- "User cannot select specific scans based on their age": This just seemed to similar to the heart-scan test to be worth including in the three
+- "User cannot select specific scans based on their age": This just seemed too similar to the heart-scan test to be worth including in the three
 - "User is unauthenticated after ~15 minutes of inactivity": Although very important I assumed the assignment was for showcasing I could validate UI's and not make reviewers stare at their screen for 15 min :)
 - All others below Test Case 5: I definitely have thoughts on how to test these, but just didn't feel they struck a balance between prioritization and showcased abilities
 
