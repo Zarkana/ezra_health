@@ -2,8 +2,8 @@ import { test, expect } from '@playwright/test'
 import { LoginPage, HomePage, SelectScanPage, ScheduleScanPage, PaymentPage } from '../pages/index'
 import BookingDetails from '../models/booking-details'
 
-const EMAIL = 'jsc942@gmail.com'
-// Presence validated by tests/global-setup.ts before any test runs.
+// Presence of both validated by tests/global-setup.ts before any test runs.
+const EMAIL = process.env.EZRA_TEST_EMAIL!
 const PASSWORD = process.env.EZRA_TEST_PASSWORD!
 
 // Shared setup: log in, clear any prior state, and land on the scan-selection
@@ -28,7 +28,7 @@ test('user can book an MRI scan', async () => {
     await scheduleScanPage.selectLocation('Park Ave')
     const paymentPage = await scheduleScanPage.scheduleNextAvailableDateTime()
 
-    await paymentPage.fillCardPaymentMethod(4242424242424242, '7/26', 111, 'United States', 96700)
+    await paymentPage.fillCardPaymentMethod('4242424242424242', '7/26', '111', 'United States', '96700')
     await paymentPage.confirmPayment()
 
     await paymentPage.youreAlmostDoneMessage.waitFor()
@@ -38,8 +38,8 @@ test('user can book an MRI scan', async () => {
 test('User requesting a heart scan must answer yes to every question to proceed', async () => {
     await selectScanPage.selectScan('Heart CT Scan')
     await selectScanPage.continue()
-    await selectScanPage.heartMriQuestionnaire.answerYesToAllQuestions()
-    await selectScanPage.heartMriQuestionnaire.answerNoToFirstQuestion()
+    await selectScanPage.heartMriQuestionnaire.answerNoToAllQuestions()
+    await selectScanPage.heartMriQuestionnaire.answerYesToFirstQuestion()
     await selectScanPage.heartMriQuestionnaire.submit()
 
     await expect(selectScanPage.heartMriQuestionnaire.productNotForYouMessage).toBeVisible()

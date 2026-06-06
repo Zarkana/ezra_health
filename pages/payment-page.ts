@@ -3,28 +3,13 @@ import { BasePage } from './base-page'
 import { URLs } from '../constants/urls'
 import BookingDetails from '../models/booking-details'
 
-export default class paymentPage extends BasePage {
-    
-    // Card payment
-
+export default class PaymentPage extends BasePage {
+    // Card payment fields. Bank / Affirm / Klarna locators to be added when those flows are automated.
     readonly cardNumberField: Locator
     readonly expirationDateField: Locator
     readonly securityCodeField: Locator
     readonly countryDropdown: Locator
     readonly zipCodeField: Locator
-
-    //  Bank
-
-    // TODO: Add fields
-
-    // Affirm
-
-    // TODO: Add fields
-
-    // Klarna
-
-    // TODO: Add fields
-
     readonly continueButton: Locator
     readonly youreAlmostDoneMessage: Locator
     private readonly cardFrame: FrameLocator
@@ -62,13 +47,13 @@ export default class paymentPage extends BasePage {
         await this.continueButton.click({ position: { x: 65, y: 10 } })
     }
 
-    async fillCardPaymentMethod(cardNumber: number, expiration: string, securityCode: number, country: string, zipCode: number): Promise<void> {
+    async fillCardPaymentMethod(cardNumber: string, expiration: string, securityCode: string, country: string, zipCode: string): Promise<void> {
         await this.expandPaymentMethod('Card')
-        await this.cardNumberField.fill(cardNumber.toString())
+        await this.cardNumberField.fill(cardNumber)
         await this.expirationDateField.fill(expiration)
-        await this.securityCodeField.fill(securityCode.toString())
+        await this.securityCodeField.fill(securityCode)
         await this.countryDropdown.selectOption(country)
-        await this.zipCodeField.fill(zipCode.toString())
+        await this.zipCodeField.fill(zipCode)
     }
 
     async expandPaymentMethod(paymentMethod: 'Card' | 'Bank' | 'Affirm' | 'Klarna'): Promise<void> {

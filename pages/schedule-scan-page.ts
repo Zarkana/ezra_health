@@ -36,20 +36,9 @@ export default class ScheduleScanPage extends BasePage {
         return raw.trim().replace(/\s+/g, ' ')
     }
 
-    // Reads the currently picked date+time from the "You have selected" pane
-    // Format example: "Jun 10, 2026 • 1:00 PM" (no timezone — that's only on the payment page)
     async getSelectedDateTime(): Promise<string> {
         const selected = this.page.locator('.bookings__individual-booking button.--selected').first()
         return ((await selected.textContent()) ?? '').trim()
-    }
-
-    async findLocationOnMap(location: Locator): Promise<void> {
-        await this.locations.getByText('View on map').click()
-    }
-
-    async scheduleNextAvailableDate(): Promise<void> {
-        const dateTimePicker = new DateTimePicker(this)
-        await dateTimePicker.pickNextAvailableDate()
     }
 
     async scheduleNextAvailableDateTime(): Promise<PaymentPage> {

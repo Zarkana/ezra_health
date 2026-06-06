@@ -36,8 +36,8 @@ export default class HeartMriQuestionnaire {
         await this.clickNo(await this.findQuestion(text))
     }
 
-    async answerNoToFirstQuestion(): Promise<void> {
-        await this.clickNo(this.questions.first())
+    async answerYesToFirstQuestion(): Promise<void> {
+        await this.clickYes(this.questions.first())
     }
 
     async clickYes(question: Locator): Promise<void> {
